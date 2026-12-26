@@ -30,6 +30,7 @@
 <div id="zones" role="group" aria-label="Time zone"><button type="button" data-z="local">Local</button><button type="button" data-z="utc">UTC</button></div>
 <button id="play" type="button">Replay the day</button>
 </div>
+<section id="best" aria-labelledby="besth" hidden><h2 id="besth"></h2><div id="bestl"></div></section>
 <div class="top"><svg id="dial" viewBox="0 0 420 420" role="group" aria-label="Clock face, one button per hour"></svg>
 <div class="hold"><section id="panel" aria-labelledby="hr" tabindex="-1"><div class="ph"><h2 id="hr"></h2><button id="prev" type="button" aria-label="Previous hour">‹</button><button id="next" type="button" aria-label="Next hour">›</button></div><p id="sum">Loading…</p><ul id="list"></ul></section></div></div>
 <div id="cats" role="group" aria-label="Filter by type"></div>
@@ -38,6 +39,7 @@
 </main>
 <footer>
 <p>Times are when an item was first published or listed in these sources, in <span id="zone">your local time</span>. They are not the time the attack happened.</p>
+<p>Large dots are exploited vulnerabilities or stories covered by several outlets. A critical CVE listed only by NVD, with no known exploitation and an EPSS under 1%, is hidden until you choose "Show all critical CVEs".</p>
 <p>Sources: <a href="https://thehackernews.com/">The Hacker News</a>, <a href="https://www.bleepingcomputer.com/">BleepingComputer</a>, <a href="https://cybersecuritynews.com/">Cyber Security News</a>, <a href="https://securityaffairs.com/">Security Affairs</a>, <a href="https://www.infostealers.com/">Infostealers.com</a>, <a href="https://nvd.nist.gov/">NVD</a> (critical CVEs), <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a>, <a href="https://indocanadian416.github.io/PatchGap/">PatchGap</a> (CVSS, EPSS from <a href="https://www.first.org/epss/">FIRST</a>, exploited CVEs) and <a href="https://github.com/indocanadian416/CyberDetect">CyberDetect</a> (hunts). This product uses the NVD API but is not endorsed or certified by the NVD.</p>
 <p>Created by <a href="https://github.com/indocanadian416">Pratik</a> · <a href="https://github.com/indocanadian416/ThreatClock">Source</a> · MIT licence</p>
 </footer>

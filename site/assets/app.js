@@ -12,6 +12,7 @@ const BASES = ['data/', `https://raw.githubusercontent.com/${REPO}/data/`];
 
 let index = null, base = BASES[0], offline = false, saved = new Map();   // saved: UTC day -> entries
 let day, half, pin, hov = null, on = new Set(Object.keys(CAT)), run = null, at = 0, utc = false, all = [], ready = false, today, fetched = 0, turn = 0;
+let minorToo = false, auto = true;   // auto: follow the latest hour with entries until the visitor picks one
 
 /* ---------- time ---------- */
 const p2 = n => String(n).padStart(2, '0');
@@ -84,7 +85,9 @@ async function show(fresh) {
   const got = await Promise.all(need.map(k => !fresh && saved.has(k) ? true : loadDay(k)));
   if (mine !== turn) return;   // another day was chosen meanwhile
   ready = got.every(Boolean) && index ? true : 'failed';
-  collect(); draw();
+  collect();
+  if (auto && day === today && !run) latest();
+  draw();
 }
 function collect() {
   all = [];
@@ -93,8 +96,17 @@ function collect() {
 }
 
 /* ---------- the clock face ---------- */
+/* What matters: exploited, covered by several outlets, or likely to be exploited. A critical CVE that is only
+   an NVD listing is minor and stays hidden until asked for. */
+const outlets = e => new Set(e.s.map(s => s[0])).size;
+const big = e => !!e.x || outlets(e) > 1;
+const minor = e => !e.x && !(e.epss >= .01) && e.s.every(s => s[0] === 'NVD');
+const shown = () => minorToo ? all : all.filter(e => !minor(e));
+const best = () => all.filter(e => !minor(e)).sort((a, b) => !!b.x - !!a.x || outlets(b) - outlets(a) || (a.c === 'law') - (b.c === 'law') || b.m - a.m).slice(0, 3);
+const latest = () => { const l = shown().filter(e => on.has(e.c) && e.m <= nowMin()); if (l.length) { pin = Math.floor(l[l.length - 1].m / 60); half = +(pin > 11); } };
+
 const lim = () => run ? at : day === today ? nowMin() : 1440;
-const evs = () => all.filter(e => on.has(e.c) && e.m <= lim());
+const evs = () => shown().filter(e => on.has(e.c) && e.m <= lim());
 const pt = (m, r) => { const a = m / 720 * TAU; return [(210 + r * Math.sin(a)).toFixed(1), (210 - r * Math.cos(a)).toFixed(1)]; };
 const wedge = h => `M210 210L${pt(h * 60, 192)}A192 192 0 0 1 ${pt(h * 60 + 60, 192)}Z`;
 $('dial').append(svg('circle', { class: 'face', cx: 210, cy: 210, r: 203 }),
@@ -135,19 +147,21 @@ function draw() {
   });
   const put = [];
   fill($('dots'), L.filter(e => Math.floor(e.m / 720) === half).map(e => {
-    const s = 5.5; let x, y;
+    const s = big(e) ? 9 : 5; let x, y;
     for (let r = 134; r < 176; r += 3) { [x, y] = pt(e.m, r).map(Number); if (put.every(p => Math.hypot(p[0] - x, p[1] - y) >= p[2] + s + 1)) break; }
     put.push([x, y, s]);
     return svg('circle', { class: 'c-' + e.c, cx: x, cy: y, r: s });
   }));
   const I = L.filter(e => Math.floor(e.m / 60) === c), hh = c % 12 || 12;
+  const hidden = on.has('vuln') && !minorToo ? all.filter(e => minor(e) && Math.floor(e.m / 60) === c && e.m <= lim()).length : 0;
   $('hr').textContent = `${hh}:00 to ${hh}:59 ${ap(c)}`;
   $('sum').textContent = c > last ? 'This hour has not happened yet.'
     : I.length ? `${I.length} ${I.length > 1 ? 'entries' : 'entry'} on ${nice(day, { weekday: 'short' })}`
     : !ready ? 'Loading…' : ready === 'failed' ? 'This day could not be loaded. Check your connection; the page will try again.'
+    : hidden ? `Nothing major. ${hidden} CVE${hidden > 1 ? 's' : ''} listed only by NVD ${hidden > 1 ? 'are' : 'is'} hidden.`
     : on.size < Object.keys(CAT).length ? 'Nothing here with the current filters.' : 'A quiet hour in these sources.';
   fill($('list'), I.map(row));
-  const count = f => [...Array(24).keys()].map(h => f.filter(e => Math.floor(e.m / 60) === h)), n = count(L), mx = Math.max(8, ...count(all).map(x => x.length));
+  const count = f => [...Array(24).keys()].map(h => f.filter(e => Math.floor(e.m / 60) === h)), n = count(L), mx = Math.max(8, ...count(shown()).map(x => x.length));
   [...$('strip').children].forEach((b, h) => {
     b.className = (h <= last ? 'past ' : '') + (h === c ? 'on' : '');
     b.setAttribute('aria-label', `${h % 12 || 12} ${ap(h)}, ${n[h].length} entries`);
@@ -158,7 +172,14 @@ function draw() {
   $('today').setAttribute('aria-pressed', day === today);
   document.querySelectorAll('#halves button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.h === half));
   document.querySelectorAll('#zones button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.z === 'utc') === utc));
-  document.querySelectorAll('#cats button').forEach(b => { b.setAttribute('aria-pressed', on.has(b.dataset.c)); b.lastElementChild.textContent = all.filter(e => e.c === b.dataset.c).length; });
+  document.querySelectorAll('#cats [data-c]').forEach(b => { b.setAttribute('aria-pressed', on.has(b.dataset.c)); b.lastElementChild.textContent = shown().filter(e => e.c === b.dataset.c).length; });
+  const more = all.filter(minor).length;
+  $('more').hidden = !more; $('more').setAttribute('aria-pressed', minorToo);
+  $('more').textContent = minorToo ? 'Show fewer CVEs' : `Show all critical CVEs (+${more})`;
+  const top = best();
+  $('best').hidden = !top.length;
+  $('besth').textContent = `Top ${top.length > 1 ? top.length + ' ' : ''}${day === today ? 'today' : 'on ' + nice(day, { weekday: 'short' })}`;
+  fill($('bestl'), top.map(e => { const b = make('button', 'c-' + e.c); b.type = 'button'; b.append(make('i'), make('span', '', e.t)); b.onclick = () => go(Math.floor(e.m / 60)); return b; }));
   $('play').textContent = run ? 'Stop replay' : 'Replay the day';
   status();
 }
@@ -174,7 +195,7 @@ function status() {
 
 function tick() {
   const p = parts(new Date());
-  if (p.k !== today) { const follow = day === today; today = p.k; if (follow) { stop(); day = today; pin = p.h; half = +(pin > 11); show(true); } else draw(); }
+  if (p.k !== today) { const follow = day === today; today = p.k; if (follow) { stop(); day = today; pin = p.h; half = +(pin > 11); auto = true; show(true); } else draw(); }
   const m = run ? at : p.h * 60 + p.m, s = run ? 0 : p.s, t = (i, a) => $(i).setAttribute('transform', `rotate(${a} 210 210)`);
   t('hh', (m % 720) / 2 + s / 120); t('mh', m % 60 * 6 + s / 10); t('sh', s * 6); $('sh').style.display = run ? 'none' : '';
   $('dig').textContent = fmt(m) + (run ? '' : ':' + p2(s)) + ' ' + ap(Math.floor(m / 60) % 24) + (utc ? ' UTC' : '');
@@ -182,24 +203,25 @@ function tick() {
 
 /* ---------- controls ---------- */
 const stop = () => { if (run) { clearInterval(run); run = null; pin = Math.min(23, Math.floor(at / 60)); tick(); } };
-const go = h => { stop(); pin = (h + 24) % 24; half = pin < 12 ? 0 : 1; hov = null; draw(); };
+const go = h => { stop(); auto = false; pin = (h + 24) % 24; half = pin < 12 ? 0 : 1; hov = null; draw(); };
 const goDay = k => { stop(); hov = null; day = k < firstDay() ? firstDay() : k > today ? today : k; show(); };
 const button = (sel, f) => { $(sel).onclick = e => { const b = e.target.closest('button'); if (b) f(b); }; };
 
 $('cats').append(...Object.entries(CAT).map(([k, v]) => { const b = make('button', 'c-' + k); b.type = 'button'; b.dataset.c = k; b.append(make('i'), v + ' ', make('span')); return b; }));
+{ const b = make('button'); b.type = 'button'; b.id = 'more'; $('cats').append(b); }
 $('strip').append(...[...Array(24).keys()].map(h => { const b = make('button'); b.type = 'button'; b.onclick = () => go(h); return b; }));
 $('dprev').onclick = () => goDay(shift(day, -1));
 $('dnext').onclick = () => goDay(shift(day, 1));
-$('today').onclick = () => { stop(); pin = parts(new Date()).h; half = +(pin > 11); goDay(today); };
+$('today').onclick = () => { stop(); pin = parts(new Date()).h; half = +(pin > 11); auto = true; goDay(today); };
 $('date').onchange = e => { if (/^\d{4}-\d\d-\d\d$/.test(e.target.value)) goDay(e.target.value); else draw(); };
 button('halves', b => go(pin % 12 + 12 * b.dataset.h));
 button('zones', b => {
   const follow = day === today; stop(); utc = b.dataset.z === 'utc';
   const p = parts(new Date()); today = p.k;
-  if (follow) { day = today; pin = p.h; half = +(pin > 11); }
+  if (follow) { day = today; pin = p.h; half = +(pin > 11); auto = true; }
   zone(); tick(); goDay(day);
 });
-button('cats', b => { const c = b.dataset.c; on.has(c) ? on.delete(c) : on.add(c); draw(); });
+button('cats', b => { const c = b.dataset.c; if (!c) minorToo = !minorToo; else on.has(c) ? on.delete(c) : on.add(c); draw(); });
 $('prev').onclick = () => go(pin - 1); $('next').onclick = () => go(pin + 1);
 const hit = e => { const t = e.target.closest('[data-h]'); return t ? +t.dataset.h + half * 12 : null; };
 $('dial').addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || run) return; const h = hit(e); if (h !== null && h !== hov) { hov = h; draw(); } });

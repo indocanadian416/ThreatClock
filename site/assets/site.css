@@ -35,6 +35,14 @@ header svg{width:38px;height:38px;flex:none}.ring{fill:none;stroke:var(--go);str
 #dprev,#dnext{width:44px;padding:0;font-size:20px;flex:none}
 #date{padding:0 10px;-webkit-appearance:none;appearance:none;width:142px;text-align:center}
 #play{background:var(--go);color:var(--goink);border-color:var(--go);margin-left:auto}
+@media(max-width:480px){#halves button,#zones button,#play{padding-left:10px;padding-right:10px}}
+
+[hidden]{display:none!important}
+#best{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:14px}#best h2{font-size:18px;margin:0;flex:none}
+#bestl{display:grid;gap:6px;flex:1 1 300px}
+#bestl button{display:flex;align-items:center;gap:8px;text-align:left;line-height:1.2;padding:4px 12px}#bestl i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}
+#bestl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:900px){#bestl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .top{display:grid;gap:16px}
 @media(min-width:680px){.top{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}#panel{position:absolute;top:0;right:0;bottom:0;left:0;overflow-y:auto}.hold{position:relative}}
@@ -54,6 +62,7 @@ header svg{width:38px;height:38px;flex:none}.ring{fill:none;stroke:var(--go);str
 
 #cats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}#cats i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:var(--c)}
 #cats button[aria-pressed=false]{opacity:.55;text-decoration:line-through}#cats button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--dim)}
+#cats #more{opacity:1;text-decoration:none;border-style:dashed}
 h2.s{font-size:21px;margin:8px 0}
 #strip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;height:120px}
 #strip button{padding:0;border:0;border-radius:4px;background:none;display:flex;flex-direction:column-reverse;gap:1px;height:100%;min-height:0;overflow:hidden}

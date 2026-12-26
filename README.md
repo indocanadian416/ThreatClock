@@ -8,6 +8,8 @@ Hover over an hour, or tap it on a phone, to see the breaches, critical and expl
 
 > Times are when an item was **reported**, not when the attack happened.
 
+Exploited vulnerabilities and stories covered by several outlets get a large dot. A critical CVE that is only an NVD listing (no known exploitation, EPSS under 1%) is saved but hidden until you choose "Show all critical CVEs".
+
 ## Where the data comes from
 
 One GitHub Action collects every 30 minutes. No paid services and no keys.

@@ -178,8 +178,7 @@ function draw() {
   $('more').textContent = minorToo ? 'Show fewer CVEs' : `Show all critical CVEs (+${more})`;
   const top = best();
   $('best').hidden = !top.length;
-  $('besth').textContent = `Top ${top.length > 1 ? top.length + ' ' : ''}${day === today ? 'today' : 'on ' + nice(day, { weekday: 'short' })}`;
-  fill($('bestl'), top.map(e => { const b = make('button', 'c-' + e.c); b.type = 'button'; b.append(make('i'), make('span', '', e.t)); b.onclick = () => go(Math.floor(e.m / 60)); return b; }));
+  fill($('best'), top.map(e => { const b = make('button', 'c-' + e.c); b.type = 'button'; b.append(make('i'), make('span', '', e.t)); b.onclick = () => go(Math.floor(e.m / 60)); return b; }));
   $('play').textContent = run ? 'Stop replay' : 'Replay the day';
   status();
 }

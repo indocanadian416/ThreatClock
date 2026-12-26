@@ -34,9 +34,15 @@ class Sources(unittest.TestCase):
 
     def test_types(self):
         for title, kind in {"KFC Japan warns of data breach affecting up to 17.45 million customers": "breach",
-                            "Adminer Fixes Critical Pre-Auth RCE Flaw": "vuln", "New WA Sync Malware Steals WhatsApp Web Sessions": "mal",
+                            "Adminer Fixes Critical Pre-Auth RCE Flaw": "vuln", "Lazarus Rewrites BLINDINGCAN Backdoor After Intrusion in Japan": "mal",
+                            "New MacStealer Malware Spreads Through Fake Apps": "stealer", "Lumma Returns After Takedown": "stealer",
                             "INTERPOL-Led Cyber Fraud Operation Seizes $142 Million": "law"}.items():
             self.assertEqual(collect.classify(title), kind, title)
+
+
+    def test_only_feed_keeps_one_type(self):
+        body = RSS.replace(b"Weekly Recap: everything", b"Infostealers Weekly Report")
+        self.assertEqual([e["t"] for e in collect.read_feed({**collect.FEEDS[0], "only": "stealer"}, body)], ["Infostealers Weekly Report"])
 
 
 class Merging(unittest.TestCase):

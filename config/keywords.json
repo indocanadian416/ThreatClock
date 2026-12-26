@@ -1,10 +1,12 @@
 {
-  "about": "Sorts news headlines. Each word or phrase matches at the start of a word, any case. The type with the most matches wins; on a tie the type listed first wins; no match uses the default. Headlines that match 'skip' (regular expressions) are sponsored posts, opinion or roundups and are left out.",
+  "about": "Sorts news headlines. Each word or phrase matches at the start of a word, any case; put * in front to match inside a word too. A headline that matches the 'first' type always gets that type. The type with the most matches wins; on a tie the type listed first wins; no match uses the default. Headlines that match 'skip' (regular expressions) are sponsored posts, opinion or roundups and are left out.",
   "default": "law",
+  "first": "stealer",
   "types": {
+    "stealer": ["*stealer", "info-steal", "lumma", "stealc", "vidar", "redline", "rhadamanthys", "acreed", "atomic macos", "stealer logs", "saved passwords", "browser passwords", "browser cookies", "steal passwords"],
     "vuln": ["cve-", "vulnerab", "flaw", "zero-day", "0-day", "zero-click", "patch", "unpatched", "rce", "bypass", "exploit", "injection", "buffer overflow", "privilege escalation", "remote code", "remote root", "code execution", "security update", "mitigations", "bug"],
     "breach": ["breach", "data leak", "leaked data", "leaks", "exposes", "exposed", "expose", "stolen data", "customer records", "financial records", "stole", "password hashes", "steal corporate", "steal company", "unauthorized transactions", "unauthorized access", "cyberattack", "cyber incident", "customer data", "credit card data", "crypto withdrawals", "million customers", "credit cards", "steal $", "compromised", "stolen credentials", "outage", "offline", "disruption"],
-    "mal": ["hackers", "malware", "backdoor", "ransomware", "spyware", "botnet", "phishing", "trojan", "infostealer", "stealer", "loader", "skimm", "worm", "rootkit", "hackers target", "threat actor", "apt", "campaign", "lazarus", "malicious", "supply chain", "hijack", "scam", "rat ", "c2", "attacker abuses", "attacks on", "used to sign"],
+    "mal": ["hackers", "malware", "backdoor", "ransomware", "spyware", "botnet", "phishing", "trojan", "loader", "skimm", "worm", "rootkit", "hackers target", "threat actor", "apt", "campaign", "lazarus", "malicious", "supply chain", "hijack", "scam", "rat ", "c2", "attacker abuses", "attacks on", "used to sign"],
     "law": ["arrest", "indict", "sentenced", "charged", "pleads", "guilty", "court", "lawsuit", "fined", "seize", "takedown", "interpol", "europol", "sanction", "ban", "bans", "law ", "regulat", "acquire", "acquisition", "released", "launch", "rolling out", "suspect"]
   },
   "skip": [

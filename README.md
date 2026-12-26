@@ -4,7 +4,7 @@
 
 **Live:** https://indocanadian416.github.io/ThreatClock/
 
-Hover over an hour, or tap it on a phone, to see the breaches, critical and exploited vulnerabilities, and malware news reported then. Switch between AM and PM, local time and UTC, filter by type, replay the day, or pick any saved day since December 24, 2026.
+Hover over an hour, or tap it on a phone, to see the breaches, critical and exploited vulnerabilities, malware and infostealer news reported then. Switch between AM and PM, local time and UTC, filter by type, replay the day, or pick any saved day since December 24, 2026.
 
 > Times are when an item was **reported**, not when the attack happened.
 
@@ -15,6 +15,7 @@ One GitHub Action collects every 30 minutes. No paid services and no keys.
 | Source | What is used |
 |---|---|
 | [The Hacker News](https://thehackernews.com/), [BleepingComputer](https://www.bleepingcomputer.com/), [Cyber Security News](https://cybersecuritynews.com/), [Security Affairs](https://securityaffairs.com/) | Headline, link, source and time. Sponsored posts and roundups are skipped. Article text is searched for CVE IDs but not saved. |
+| [Infostealers.com](https://www.infostealers.com/) (Hudson Rock) | The same, but only headlines about infostealers, including its weekly report. |
 | [NVD](https://nvd.nist.gov/) | New CVEs with CVSS 9.0 or higher, at their published time. This product uses the NVD API but is not endorsed or certified by the NVD. |
 | [PatchGap](https://indocanadian416.github.io/PatchGap/), with [CISA KEV](https://github.com/cisagov/kev-data) as the fallback | Known exploited CVEs, plus CVSS, [EPSS](https://www.first.org/epss/) and [CyberDetect](https://github.com/indocanadian416/CyberDetect) hunt links. CISA gives only a date, so the time is when the entry was first seen, and it says so. |
 
@@ -47,7 +48,7 @@ Add one line to [`config/feeds.json`](config/feeds.json):
 {"id": "example", "name": "Example News", "url": "https://example.com/feed/", "site": "example.com"}
 ```
 
-`url` must be an RSS 2.0 feed over https. `site` is the domain its article links must use; other links are dropped. Then credit the source in `site/index.html` and in the table above.
+`url` must be an RSS 2.0 feed over https. `site` is the domain its article links must use; other links are dropped. Add `"only": "stealer"` (or another type) to keep only headlines of that type. Then credit the source in `site/index.html` and in the table above.
 
 To change how headlines are sorted into types, or which are skipped, edit [`config/keywords.json`](config/keywords.json).
 

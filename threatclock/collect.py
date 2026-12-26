@@ -92,10 +92,18 @@ def skip(title, creator=""):
     return "sponsored" in creator.lower() or any(re.search(p, title, re.I) for p in WORDS["skip"])
 
 
+def matches(word, title):
+    """Keywords match at the start of a word; a leading * also matches inside one."""
+    inside = word.startswith("*")
+    return bool(re.search(("" if inside else r"(?<![a-z0-9])") + re.escape(word.lstrip("*")), title, re.I))
+
+
 def classify(title):
+    if any(matches(w, title) for w in WORDS["types"][WORDS["first"]]):
+        return WORDS["first"]
     best, score = WORDS["default"], 0
     for kind, words in WORDS["types"].items():
-        n = sum(bool(re.search(r"(?<![a-z0-9])" + re.escape(w), title, re.I)) for w in words)
+        n = sum(matches(w, title) for w in words)
         if n > score:
             best, score = kind, n
     return best
@@ -115,7 +123,10 @@ def read_feed(feed, body):
             at = parsedate_to_datetime(it.findtext("pubDate"))
         except (TypeError, ValueError):
             continue
-        if not title or not link or at.tzinfo is None or skip(title, creator):
+        if not title or not link or at.tzinfo is None:
+            continue
+        # A feed with "only" keeps just that type, including its weekly reports; other feeds use the skip list.
+        if classify(title) != feed["only"] if "only" in feed else skip(title, creator):
             continue
         # The article text is only searched for CVE IDs here; it is never saved.
         cves = sorted({c.upper() for c in CVE_ANY.findall(ET.tostring(it, "unicode"))})
@@ -239,6 +250,7 @@ def add(entries, new):
     else:
         for e in entries:
             if same_story(e, new):
+                kind = e["c"]
                 e["s"] = sorted(e["s"] + new["s"], key=lambda s: s[2])
                 e["cve"] = sorted(set(e.get("cve", [])) | set(new.get("cve", [])))
                 if "cvss" in new:
@@ -246,6 +258,8 @@ def add(entries, new):
                 if new["at"] < e["at"]:
                     e.pop("d", None)
                     e.update({k: new[k] for k in ("at", "t", "c", "k", "d") if k in new})
+                if WORDS["first"] in (new["c"], kind):
+                    e["c"] = WORDS["first"]
                 return
     entries.append(new)
 

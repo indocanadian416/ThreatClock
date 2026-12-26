@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const $ = i => document.getElementById(i), TAU = Math.PI * 2, H = [...Array(12).keys()], DAY = 864e5;
-const CAT = { breach: 'Breaches', vuln: 'Vulnerabilities', mal: 'Malware and actors', law: 'Law and industry' };
-const ONE = { breach: 'Breach', vuln: 'Vulnerability', mal: 'Malware and actors', law: 'Law and industry' };
+const CAT = { breach: 'Breaches', vuln: 'Vulnerabilities', mal: 'Malware and actors', stealer: 'Infostealers', law: 'Law and industry' };
+const ONE = { breach: 'Breach', vuln: 'Vulnerability', mal: 'Malware and actors', stealer: 'Infostealer', law: 'Law and industry' };
 
 /* The site's own data, then the data branch of the repository it was published from. */
 const fork = location.hostname.endsWith('.github.io') && location.pathname.split('/')[1];

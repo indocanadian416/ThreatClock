@@ -5,11 +5,11 @@
 
 /* A custom property cannot fall back by being declared twice, so the fallbacks are a block of their own. */
 :root{color-scheme:light;--bg:#e2e8f0;--card:#fff;--face:#fff;--ink:#0f172a;--dim:#475569;--line:#cbd5e1;--go:#15803d;--goink:#fff;--lit:#eef3f9;--pick:#c2dfcc;
---breach:#dc2626;--vuln:#b45309;--mal:#7e22ce;--law:#475569}
+--breach:#dc2626;--vuln:#b45309;--mal:#7e22ce;--stealer:#0369a1;--law:#475569}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f172a;--card:#1a2540;--face:#16203a;--ink:#f1f5f9;--dim:#a9b6ca;--line:#33415c;--go:#22c55e;--goink:#052e16;--lit:#1f2c4c;--pick:#194b43;
---breach:#f87171;--vuln:#fbbf24;--mal:#c99bff;--law:#cbd5e1}}
+--breach:#f87171;--vuln:#fbbf24;--mal:#c99bff;--stealer:#38bdf8;--law:#cbd5e1}}
 @supports(color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#e2e8f0,#0f172a);--card:light-dark(#fff,#1a2540);--face:light-dark(#fff,#16203a);--ink:light-dark(#0f172a,#f1f5f9);--dim:light-dark(#475569,#a9b6ca);--line:light-dark(#cbd5e1,#33415c);--go:light-dark(#15803d,#22c55e);--goink:light-dark(#fff,#052e16);--lit:light-dark(#eef3f9,#1f2c4c);
---breach:light-dark(#dc2626,#f87171);--vuln:light-dark(#b45309,#fbbf24);--mal:light-dark(#7e22ce,#c99bff);--law:light-dark(#475569,#cbd5e1)}}
+--breach:light-dark(#dc2626,#f87171);--vuln:light-dark(#b45309,#fbbf24);--mal:light-dark(#7e22ce,#c99bff);--stealer:light-dark(#0369a1,#38bdf8);--law:light-dark(#475569,#cbd5e1)}}
 @supports(color:color-mix(in srgb,#000 26%,#fff)){:root{--pick:color-mix(in srgb,var(--go) 26%,var(--face))}}
 
 *{box-sizing:border-box;min-width:0}
@@ -25,7 +25,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* One colour per type */
-.c-breach{--c:var(--breach)}.c-vuln{--c:var(--vuln)}.c-mal{--c:var(--mal)}.c-law{--c:var(--law)}
+.c-breach{--c:var(--breach)}.c-vuln{--c:var(--vuln)}.c-mal{--c:var(--mal)}.c-stealer{--c:var(--stealer)}.c-law{--c:var(--law)}
 
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-top:16px;padding-bottom:12px}
 header svg{width:38px;height:38px;flex:none}.ring{fill:none;stroke:var(--go);stroke-width:4}.tick{fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}

@@ -1,26 +1,31 @@
 # Collect every source, save it to the data branch, build the page and deploy it to GitHub Pages.
-# Runs every 30 minutes (minutes 8 and 38), on demand, and on pushes to main.
+#
+# Timing: GitHub often skips scheduled runs (a 30-minute schedule may run only 4 or 5 times a day). So each
+# finished run starts the next one through the "every-15-min" environment, whose wait timer holds the next run
+# for 15 minutes without using a machine. The schedule is the backup that restarts the chain if it stops.
 name: Update
 
 on:
   schedule:
-    - cron: "8,38 * * * *"
+    - cron: "8,23,38,53 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
 
 permissions: {}
 
-# Overlapping runs wait; a run that is deploying is never cancelled.
-concurrency:
-  group: update
-  cancel-in-progress: false
-
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Overlapping runs wait; a run that is deploying is never cancelled.
+    concurrency:
+      group: update
+      cancel-in-progress: false
+    outputs:
+      chain: ${{ steps.chain.outputs.chain }}
     permissions:
+      actions: read     # see whether the next run is already waiting
       contents: write   # data branch and the weekly heartbeat commit
       pages: write
       id-token: write
@@ -115,3 +120,29 @@ jobs:
             git commit --quiet -m "Weekly heartbeat"
             git push --quiet origin HEAD:main
           fi
+
+      # Queue the next run only if none is waiting, and only if the wait timer is really set. Without the
+      # timer (a new fork, for example) the chain would never pause, so the schedule alone is used.
+      - name: Decide whether to queue the next run
+        id: chain
+        run: |
+          timer=$(gh api "repos/${GITHUB_REPOSITORY}/environments/every-15-min" --jq '[.protection_rules[]?|select(.type=="wait_timer").wait_timer]|max // 0' 2>/dev/null) || timer=0
+          waiting=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/update.yml/runs?status=waiting" --jq .total_count) || waiting=1
+          echo "Wait timer: ${timer} minutes. Runs already waiting: ${waiting}."
+          if [ "$timer" -ge 10 ] && [ "$waiting" -eq 0 ]; then echo "chain=true" >> "$GITHUB_OUTPUT"; fi
+
+  next:
+    needs: update
+    if: needs.update.outputs.chain == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write    # start the next run
+    environment:
+      name: every-15-min
+      deployment: false
+    steps:
+      - name: Start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --repo "$GITHUB_REPOSITORY" --ref main

@@ -12,7 +12,7 @@ Exploited vulnerabilities and stories covered by several outlets get a large dot
 
 ## Where the data comes from
 
-One GitHub Action collects every 30 minutes. No paid services and no keys.
+One GitHub Action collects about every 15 minutes. No paid services and no keys.
 
 | Source | What is used |
 |---|---|
@@ -30,6 +30,7 @@ Saved data is on the [`data` branch](https://github.com/indocanadian416/ThreatCl
 1. Fork this repository (only the `main` branch, unless you also want the saved history).
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
 3. In the **Actions** tab, enable workflows, open **Update** and choose **Run workflow**.
+4. For updates every 15 minutes, open **Settings → Environments**, create `every-15-min`, tick **Wait timer** and enter 15. Without it, GitHub's own schedule is used, which often runs only a few times a day.
 
 Your copy is then at `https://<you>.github.io/<repository>/` and reads its own data branch.
 

@@ -78,7 +78,7 @@ jobs:
           SHA: ${{ steps.data.outputs.sha }}
         run: |
           cd databranch
-          printf '# ThreatClock data\n\nWritten by the Update workflow. `index.json` lists the days and sources; `days/` has one file per UTC day.\nRansomware counts: RansomLook, CC BY 4.0.\n' > README.md
+          printf '# ThreatClock data\n\nWritten by the Update workflow. `index.json` lists the days and sources; `days/` has one file per UTC day.\n' > README.md
           git init --quiet -b data
           git add -A
           git commit --quiet -m "Data as of $(date -u +%Y-%m-%dT%H:%MZ)"

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TYPES = {"breach", "vuln", "mal", "ransom", "law"}
+TYPES = {"breach", "vuln", "mal", "law"}
 
 
 def check(data):

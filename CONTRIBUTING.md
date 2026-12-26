@@ -8,7 +8,7 @@ Thank you for helping. The easiest useful changes are small ones:
 
 ## Ground rules
 
-1. Never save or show ransomware victim names, post titles or descriptions.
+1. No ransomware leak-site feeds: they are noisy, unverified and name victims.
 2. From news feeds, save only the headline, link, source and time.
 3. All feed text is untrusted: put it on the page with `textContent`, allow only https links, and keep the Content Security Policy strict.
 4. Python standard library only, and plain HTML, CSS and JavaScript. No packages and no build tools.

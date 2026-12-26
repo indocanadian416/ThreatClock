@@ -1,5 +1,5 @@
 {
-  "about": "Sorts news headlines. Each word or phrase matches at the start of a word, any case. The type with the most matches wins; on a tie the type listed first wins; no match uses the default. Ransomware claims never come from headlines, only from RansomLook. Headlines that match 'skip' (regular expressions) are sponsored posts, opinion or roundups and are left out.",
+  "about": "Sorts news headlines. Each word or phrase matches at the start of a word, any case. The type with the most matches wins; on a tie the type listed first wins; no match uses the default. Headlines that match 'skip' (regular expressions) are sponsored posts, opinion or roundups and are left out.",
   "default": "law",
   "types": {
     "vuln": ["cve-", "vulnerab", "flaw", "zero-day", "0-day", "zero-click", "patch", "unpatched", "rce", "bypass", "exploit", "injection", "buffer overflow", "privilege escalation", "remote code", "remote root", "code execution", "security update", "mitigations", "bug"],

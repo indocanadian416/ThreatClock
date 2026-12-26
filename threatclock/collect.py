@@ -16,7 +16,6 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
-from zoneinfo import ZoneInfo
 
 from . import net
 
@@ -32,16 +31,11 @@ MAX_CVES = 3                      # an article naming more CVEs than this is not
 NVD = "https://services.nvd.nist.gov/rest/json/cves/2.0?noRejected&resultsPerPage=2000&pubStartDate={a}&pubEndDate={b}"
 PATCHGAP = "https://raw.githubusercontent.com/indocanadian416/PatchGap/data/public/today.json"
 KEV = "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json"
-RANSOMLOOK = "https://www.ransomlook.io/api/recent"
-# RansomLook stamps posts with its server's local clock and no zone. Checked on 2026-12-26: screenshots of
-# posts stamped 21:19 carried "Last-Modified: 20:27 GMT", so the server runs on Central European time.
-RANSOMLOOK_TZ = ZoneInfo("Europe/Luxembourg")
 
 SOURCES = [{"id": f["id"], "name": f["name"], "url": f"https://{f['site']}/"} for f in FEEDS] + [
     {"id": "nvd", "name": "NVD", "url": "https://nvd.nist.gov/"},
     {"id": "patchgap", "name": "PatchGap", "url": "https://indocanadian416.github.io/PatchGap/"},
     {"id": "kev", "name": "CISA KEV", "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"},
-    {"id": "ransomlook", "name": "RansomLook", "url": "https://www.ransomlook.io/"},
 ]
 CVE_ANY = re.compile(r"CVE-\d{4}-\d{4,}", re.I)
 CWE = {
@@ -198,25 +192,6 @@ def read_kev(data, now):
             for v in data["vulnerabilities"] if v["dateAdded"] >= first and CVE_ANY.fullmatch(v["cveID"])]
 
 
-def read_ransomlook(posts, now):
-    """Counts per group and hour. Victim names, titles and descriptions are never kept."""
-    hours = {}
-    for p in posts:
-        at = datetime.fromisoformat(p["discovered"]).replace(tzinfo=RANSOMLOOK_TZ).astimezone(timezone.utc)
-        if at > now + timedelta(minutes=10):
-            raise net.FeedError("ransomlook: times are in the future, so its clock zone may have changed")
-        group = clean(p["group_name"], 40)
-        if group:
-            hours.setdefault((group, at.strftime("%Y-%m-%dT%H")), []).append(at)
-    return [claim(g, h, len(ts), iso(min(ts))) for (g, h), ts in hours.items()]
-
-
-def claim(group, hour, n, at):
-    return {"id": f"rw:{group}:{hour}", "k": "ransom", "c": "ransom", "t": f"{group} lists {n} new victim{'s' if n > 1 else ''}",
-            "d": "Unverified claim by the group. Victims are not named here.", "at": at, "n": n,
-            "s": [["RansomLook", "https://www.ransomlook.io/", at]]}
-
-
 # ---------- merging ----------
 
 STOP = set("a an and are as at by for from how in into is it its may more new of on or over some that the their to up "
@@ -256,12 +231,7 @@ def same_story(e, new):
 
 def add(entries, new):
     """Put one new entry into the list: skip it if known, join it to the same story, or append it."""
-    if new["k"] == "ransom":
-        old = next((e for e in entries if e["id"] == new["id"]), None)
-        if old:  # an hour can only grow; older posts drop out of the source's list
-            old.update(claim(*new["id"][3:].rsplit(":", 1), max(old["n"], new["n"]), min(old["at"], new["at"])))
-            return
-    elif known := next((e for e in entries if e["id"] == new["id"] or new["s"][0][1] in (s[1] for s in e["s"])), None):
+    if known := next((e for e in entries if e["id"] == new["id"] or new["s"][0][1] in (s[1] for s in e["s"])), None):
         cves = sorted(set(known.get("cve", [])) | set(new.get("cve", [])))
         if len(cves) <= MAX_CVES:  # an article can gain a CVE ID after it was first saved
             known["cve"] = cves
@@ -305,7 +275,7 @@ def load(data, now):
         raise ValueError(f"saved days are missing: {missing}")
     first = (now - LOOKBACK - MERGE_WINDOW).date().isoformat()
     recent = [json.loads((data / "days" / f"{d}.json").read_text("utf-8")) for d in index["days"] if d >= first]
-    return index, [e for r in recent for e in r["entries"]], first
+    return index, [e for r in recent for e in r["entries"] if e["c"] in WORDS["types"]], first  # drops retired types
 
 
 def save(data, index, entries, first, now, ok):
@@ -345,7 +315,6 @@ def run(data, seed=False, now=None):
     for f in FEEDS:
         new += attempt(f["id"], lambda: get_feed(f))
     new += attempt("nvd", lambda: get_nvd(now))
-    new += attempt("ransomlook", lambda: read_ransomlook(net.fetch_json(RANSOMLOOK)[0], now))
 
     def patchgap():
         d = net.fetch_json(PATCHGAP)[0]

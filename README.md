@@ -4,9 +4,9 @@
 
 **Live:** https://indocanadian416.github.io/ThreatClock/
 
-Hover over an hour, or tap it on a phone, to see the breaches, critical vulnerabilities, malware news and ransomware claims reported then. Switch between AM and PM, local time and UTC, filter by type, replay the day, or pick any saved day since December 24, 2026.
+Hover over an hour, or tap it on a phone, to see the breaches, critical and exploited vulnerabilities, and malware news reported then. Switch between AM and PM, local time and UTC, filter by type, replay the day, or pick any saved day since December 24, 2026.
 
-> Times are when an item was **reported**, not when the attack happened. Ransomware entries are **unverified claims** by the groups; ThreatClock counts them and never saves or shows victim names.
+> Times are when an item was **reported**, not when the attack happened.
 
 ## Where the data comes from
 
@@ -17,7 +17,6 @@ One GitHub Action collects every 30 minutes. No paid services and no keys.
 | [The Hacker News](https://thehackernews.com/), [BleepingComputer](https://www.bleepingcomputer.com/), [Cyber Security News](https://cybersecuritynews.com/), [Security Affairs](https://securityaffairs.com/) | Headline, link, source and time. Sponsored posts and roundups are skipped. Article text is searched for CVE IDs but not saved. |
 | [NVD](https://nvd.nist.gov/) | New CVEs with CVSS 9.0 or higher, at their published time. This product uses the NVD API but is not endorsed or certified by the NVD. |
 | [PatchGap](https://indocanadian416.github.io/PatchGap/), with [CISA KEV](https://github.com/cisagov/kev-data) as the fallback | Known exploited CVEs, plus CVSS, [EPSS](https://www.first.org/epss/) and [CyberDetect](https://github.com/indocanadian416/CyberDetect) hunt links. CISA gives only a date, so the time is when the entry was first seen, and it says so. |
-| [RansomLook](https://www.ransomlook.io/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) | Number of new victims per group and hour, converted from Central European time to UTC. |
 
 The same story from several outlets is one entry at the earliest time, with the later links under it. Stories are joined on a shared CVE ID or very similar headlines; when unsure they stay separate.
 
@@ -39,8 +38,6 @@ python -m threatclock.collect --data databranch --seed   # leave out --seed afte
 python -m threatclock.build --data databranch --out _site
 python -m http.server -d _site 8000                      # open http://localhost:8000
 ```
-
-On Windows, also run `pip install tzdata` once.
 
 ## Add a feed
 

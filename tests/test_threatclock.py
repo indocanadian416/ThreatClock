@@ -32,14 +32,6 @@ class Sources(unittest.TestCase):
                          [("Acme Widget Flaw Exploited", "2026-12-26T08:47:44Z", "https://thehackernews.com/a.html", ["CVE-2026-1111"])])
         self.assertNotIn("About", json.dumps(got))
 
-    def test_ransom_claims_are_utc_counts_without_victims(self):
-        posts = [{"discovered": f"2026-12-26 20:1{i}:00.5", "group_name": "grp", "post_title": "VICTIM", "description": "SECRET"} for i in (3, 9)]
-        got = collect.read_ransomlook(posts, NOW)
-        self.assertEqual([(e["t"], e["at"]) for e in got], [("grp lists 2 new victims", "2026-12-26T19:13:00Z")])
-        self.assertNotRegex(json.dumps(got), "VICTIM|SECRET")
-        with self.assertRaises(net.FeedError):
-            collect.read_ransomlook([{"discovered": "2026-12-26 23:30:00", "group_name": "grp"}], NOW)
-
     def test_types(self):
         for title, kind in {"KFC Japan warns of data breach affecting up to 17.45 million customers": "breach",
                             "Adminer Fixes Critical Pre-Auth RCE Flaw": "vuln", "New WA Sync Malware Steals WhatsApp Web Sessions": "mal",
@@ -64,10 +56,6 @@ class Merging(unittest.TestCase):
         self.assertEqual(len(self.merged(news("a", "Critical Cisco flaw lets attackers run code on servers"),
                                          news("b", "Critical Fortinet flaw lets attackers run code on servers"))), 2)
 
-    def test_ransom_hour_never_shrinks(self):
-        out = self.merged(collect.claim("g", "2026-12-26T10", 3, "2026-12-26T10:01:00Z"), collect.claim("g", "2026-12-26T10", 1, "2026-12-26T10:09:00Z"))
-        self.assertEqual([(e["t"], e["at"]) for e in out], [("g lists 3 new victims", "2026-12-26T10:01:00Z")])
-
     def test_enrich(self):
         e = news("a", "x", cve=["CVE-2026-1"])
         collect.enrich([e], {"CVE-2026-1": {"cvss": 9.8, "epss": 0.5, "sources": [{"confirmed": True}], "hunt": "https://github.com/h"}})
@@ -86,7 +74,12 @@ class Safety(unittest.TestCase):
             collect.run(data, now=NOW + timedelta(minutes=30))
             self.assertEqual(before, {p.name: p.read_text() for p in (data / "days").iterdir()})
             self.assertEqual(len(build.build(data, Path(tmp) / "out")["days"]), 3)
-            (data / "days/2026-12-25.json").unlink()
+            # entries of a type that no longer exists are dropped from saved days
+            f = data / "days/2026-12-25.json"
+            f.write_text(json.dumps({"entries": [{"c": "ransom"}] + json.loads(f.read_text())["entries"]}))
+            collect.run(data, now=NOW + timedelta(minutes=30))
+            self.assertEqual(before, {p.name: p.read_text() for p in (data / "days").iterdir()})
+            f.unlink()
             with self.assertRaises(ValueError):
                 collect.run(data, now=NOW)
             with self.assertRaises(ValueError):

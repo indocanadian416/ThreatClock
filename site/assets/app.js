@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const $ = i => document.getElementById(i), TAU = Math.PI * 2, H = [...Array(12).keys()], DAY = 864e5;
-const CAT = { breach: 'Breaches', vuln: 'Vulnerabilities', mal: 'Malware and actors', ransom: 'Ransomware claims', law: 'Law and industry' };
-const ONE = { breach: 'Breach', vuln: 'Vulnerability', mal: 'Malware and actors', ransom: 'Ransomware claim', law: 'Law and industry' };
+const CAT = { breach: 'Breaches', vuln: 'Vulnerabilities', mal: 'Malware and actors', law: 'Law and industry' };
+const ONE = { breach: 'Breach', vuln: 'Vulnerability', mal: 'Malware and actors', law: 'Law and industry' };
 
 /* The site's own data, then the data branch of the repository it was published from. */
 const fork = location.hostname.endsWith('.github.io') && location.pathname.split('/')[1];
@@ -135,7 +135,7 @@ function draw() {
   });
   const put = [];
   fill($('dots'), L.filter(e => Math.floor(e.m / 720) === half).map(e => {
-    const s = e.n ? Math.min(9, 4.5 + Math.sqrt(e.n)) : 5.5; let x, y;
+    const s = 5.5; let x, y;
     for (let r = 134; r < 176; r += 3) { [x, y] = pt(e.m, r).map(Number); if (put.every(p => Math.hypot(p[0] - x, p[1] - y) >= p[2] + s + 1)) break; }
     put.push([x, y, s]);
     return svg('circle', { class: 'c-' + e.c, cx: x, cy: y, r: s });
@@ -145,7 +145,7 @@ function draw() {
   $('sum').textContent = c > last ? 'This hour has not happened yet.'
     : I.length ? `${I.length} ${I.length > 1 ? 'entries' : 'entry'} on ${nice(day, { weekday: 'short' })}`
     : !ready ? 'Loading…' : ready === 'failed' ? 'This day could not be loaded. Check your connection; the page will try again.'
-    : on.size < 5 ? 'Nothing here with the current filters.' : 'A quiet hour in these sources.';
+    : on.size < Object.keys(CAT).length ? 'Nothing here with the current filters.' : 'A quiet hour in these sources.';
   fill($('list'), I.map(row));
   const count = f => [...Array(24).keys()].map(h => f.filter(e => Math.floor(e.m / 60) === h)), n = count(L), mx = Math.max(8, ...count(all).map(x => x.length));
   [...$('strip').children].forEach((b, h) => {

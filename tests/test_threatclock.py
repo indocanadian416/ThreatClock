@@ -1,4 +1,6 @@
 """Quick checks with made-up data and no network: python -m unittest discover tests"""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -74,7 +76,8 @@ class Merging(unittest.TestCase):
 
 class Safety(unittest.TestCase):
     def test_all_sources_down_keeps_history_and_damage_stops_the_run(self):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(net, "fetch", side_effect=net.FeedError("down")):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(net, "fetch", side_effect=net.FeedError("down")), \
+                mock.patch.object(collect.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
             data = Path(tmp) / "data"
             with self.assertRaises(FileNotFoundError):
                 collect.run(data, now=NOW)

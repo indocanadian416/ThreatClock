@@ -132,6 +132,16 @@ def read_feed(feed, body):
     return out
 
 
+def get_feed(feed):
+    """A site sometimes answers with a web page instead of its feed; wait a little and ask once more."""
+    try:
+        return read_feed(feed, net.fetch(feed["url"])[0])
+    except (ET.ParseError, net.FeedError) as e:
+        print(f"{feed['id']}: {e}; trying once more")
+        time.sleep(15)
+        return read_feed(feed, net.fetch(feed["url"])[0])
+
+
 def base_score(cve):
     """Highest CVSS v3 score; v4 only when nobody gave a v3 score."""
     for keys in (("cvssMetricV31", "cvssMetricV30"), ("cvssMetricV40",)):
@@ -333,7 +343,7 @@ def run(data, seed=False, now=None):
 
     new, cves = [], {}
     for f in FEEDS:
-        new += attempt(f["id"], lambda: read_feed(f, net.fetch(f["url"])[0]))
+        new += attempt(f["id"], lambda: get_feed(f))
     new += attempt("nvd", lambda: get_nvd(now))
     new += attempt("ransomlook", lambda: read_ransomlook(net.fetch_json(RANSOMLOOK)[0], now))
 

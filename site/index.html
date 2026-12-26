@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>ThreatClock: what the cyber world reported, hour by hour</title>
+<meta name="description" content="A clock of cyber security events. Point at an hour to see the breaches, critical vulnerabilities, malware and ransomware claims reported then.">
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e2e8f0" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ThreatClock">
+<meta property="og:description" content="Point at an hour to see what the cyber world reported then.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#panel">Skip to the entries</a>
+<header>
+<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="ring" cx="20" cy="20" r="17"/><path class="tick" d="M20 10v10l7 5"/></svg>
+<h1>ThreatClock</h1><p>Point at an hour to see what the cyber world reported then.</p><strong id="dig"></strong>
+</header>
+<main>
+<noscript><p>ThreatClock needs JavaScript to draw the clock.</p></noscript>
+<div class="bar">
+<div id="days" role="group" aria-label="Day"><button id="dprev" type="button" aria-label="Previous day">‹</button><input id="date" type="date" aria-label="Choose a day"><button id="dnext" type="button" aria-label="Next day">›</button><button id="today" type="button">Today</button></div>
+<div id="halves" role="group" aria-label="Half of the day"><button type="button" data-h="0">AM</button><button type="button" data-h="1">PM</button></div>
+<div id="zones" role="group" aria-label="Time zone"><button type="button" data-z="local">Local</button><button type="button" data-z="utc">UTC</button></div>
+<button id="play" type="button">Replay the day</button>
+</div>
+<div class="top"><svg id="dial" viewBox="0 0 420 420" role="group" aria-label="Clock face, one button per hour"></svg>
+<div class="hold"><section id="panel" aria-labelledby="hr" tabindex="-1"><div class="ph"><h2 id="hr"></h2><button id="prev" type="button" aria-label="Previous hour">‹</button><button id="next" type="button" aria-label="Next hour">›</button></div><p id="sum">Loading…</p><ul id="list"></ul></section></div></div>
+<div id="cats" role="group" aria-label="Filter by type"></div>
+<h2 class="s">The whole day, hour by hour</h2><div id="strip"></div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>
+<p id="status" role="status"></p>
+</main>
+<footer>
+<p>Times are when an item was first published or listed in these sources, in <span id="zone">your local time</span>. They are not the time the attack happened.</p>
+<p>Ransomware entries are claims made by the groups and are unverified, so victims are not named here.</p>
+<p>Sources: <a href="https://thehackernews.com/">The Hacker News</a>, <a href="https://www.bleepingcomputer.com/">BleepingComputer</a>, <a href="https://cybersecuritynews.com/">Cyber Security News</a>, <a href="https://securityaffairs.com/">Security Affairs</a>, <a href="https://nvd.nist.gov/">NVD</a> (critical CVEs), <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA KEV</a>, <a href="https://indocanadian416.github.io/PatchGap/">PatchGap</a> (CVSS, EPSS from <a href="https://www.first.org/epss/">FIRST</a>, exploited CVEs), <a href="https://github.com/indocanadian416/CyberDetect">CyberDetect</a> (hunts) and <a href="https://www.ransomlook.io/">RansomLook</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, counted per group and hour). This product uses the NVD API but is not endorsed or certified by the NVD.</p>
+<p>Created by <a href="https://github.com/indocanadian416">Pratik</a> · <a href="https://github.com/indocanadian416/ThreatClock">Source</a> · MIT licence</p>
+</footer>
+</body>
+</html>

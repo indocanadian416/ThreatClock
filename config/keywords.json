@@ -1,0 +1,17 @@
+{
+  "about": "Sorts news headlines. Each word or phrase matches at the start of a word, any case. The type with the most matches wins; on a tie the type listed first wins; no match uses the default. Ransomware claims never come from headlines, only from RansomLook. Headlines that match 'skip' (regular expressions) are sponsored posts, opinion or roundups and are left out.",
+  "default": "law",
+  "types": {
+    "vuln": ["cve-", "vulnerab", "flaw", "zero-day", "0-day", "zero-click", "patch", "unpatched", "rce", "bypass", "exploit", "injection", "buffer overflow", "privilege escalation", "remote code", "remote root", "code execution", "security update", "mitigations", "bug"],
+    "breach": ["breach", "data leak", "leaked data", "leaks", "exposes", "exposed", "expose", "stolen data", "customer records", "financial records", "stole", "password hashes", "steal corporate", "steal company", "unauthorized transactions", "unauthorized access", "cyberattack", "cyber incident", "customer data", "credit card data", "crypto withdrawals", "million customers", "credit cards", "steal $", "compromised", "stolen credentials", "outage", "offline", "disruption"],
+    "mal": ["hackers", "malware", "backdoor", "ransomware", "spyware", "botnet", "phishing", "trojan", "infostealer", "stealer", "loader", "skimm", "worm", "rootkit", "hackers target", "threat actor", "apt", "campaign", "lazarus", "malicious", "supply chain", "hijack", "scam", "rat ", "c2", "attacker abuses", "attacks on", "used to sign"],
+    "law": ["arrest", "indict", "sentenced", "charged", "pleads", "guilty", "court", "lawsuit", "fined", "seize", "takedown", "interpol", "europol", "sanction", "ban", "bans", "law ", "regulat", "acquire", "acquisition", "released", "launch", "rolling out", "suspect"]
+  },
+  "skip": [
+    "^(how|why|what|your|top|best)\\b",
+    "^\\d+ (best|ways|tips|steps|reasons|things)\\b",
+    "\\b(recap|round-?up|newsletter|threatsday|webinar|sponsored|giveaway|coupon|week in review|weekly)\\b",
+    "\\b\\d+ more stories\\b",
+    "\\bdeals?\\b.*\\boff\\b"
+  ]
+}

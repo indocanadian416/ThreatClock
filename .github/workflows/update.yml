@@ -1,0 +1,117 @@
+# Collect every source, save it to the data branch, build the page and deploy it to GitHub Pages.
+# Runs every 30 minutes (minutes 8 and 38), on demand, and on pushes to main.
+name: Update
+
+on:
+  schedule:
+    - cron: "8,38 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# Overlapping runs wait; a run that is deploying is never cancelled.
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write   # data branch and the weekly heartbeat commit
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy_first.outputs.page_url || steps.deploy_retry.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GIT_AUTHOR_NAME: ${{ github.repository_owner }}
+      GIT_COMMITTER_NAME: ${{ github.repository_owner }}
+      GIT_AUTHOR_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+      GIT_COMMITTER_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests (made-up data, no network)
+        run: python -m unittest discover tests
+
+      # Only a clear "no such branch" (exit code 2) starts from the seed. Any other problem stops the
+      # run here, before anything is pushed, so the saved history can never be replaced by a guess.
+      - name: Load saved days from the data branch
+        id: data
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          for try in 1 2 3; do
+            code=0; line=$(git ls-remote --exit-code "$url" refs/heads/data) || code=$?
+            if [ "$code" = 2 ]; then
+              echo "No data branch yet: starting from the seed."
+              echo "seed=--seed" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            rm -rf databranch
+            if [ "$code" = 0 ] && git clone --quiet --depth 1 --branch data "$url" databranch; then
+              echo "sha=$(git -C databranch rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              rm -rf databranch/.git; exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::The data branch exists but could not be read. Nothing was changed."
+          exit 1
+
+      - name: Collect and merge
+        run: python -m threatclock.collect --data databranch ${{ steps.data.outputs.seed }}
+
+      - name: Check the data and build the site
+        run: python -m threatclock.build --data databranch --out _site
+
+      # One replaced commit keeps the repository small; every day's file is in it. The lease makes the
+      # push fail if the branch is no longer the one that was read above.
+      - name: Save to the data branch
+        env:
+          SHA: ${{ steps.data.outputs.sha }}
+        run: |
+          cd databranch
+          printf '# ThreatClock data\n\nWritten by the Update workflow. `index.json` lists the days and sources; `days/` has one file per UTC day.\nRansomware counts: RansomLook, CC BY 4.0.\n' > README.md
+          git init --quiet -b data
+          git add -A
+          git commit --quiet -m "Data as of $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --quiet --force-with-lease="refs/heads/data:${SHA}" "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deploy_first
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      # GitHub sometimes cannot see a just-uploaded artifact yet; wait and try once more.
+      - name: Wait before retrying the deployment
+        if: steps.deploy_first.outcome == 'failure'
+        run: sleep 45
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deploy_retry
+        if: steps.deploy_first.outcome == 'failure'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Weekly heartbeat (keeps scheduled runs enabled)
+        if: github.event_name == 'schedule'
+        run: |
+          last=$(python -c "import json;print(json.load(open('status/heartbeat.json')).get('at',''))" 2>/dev/null || echo "")
+          if python -c "import sys,datetime as d;l=sys.argv[1];sys.exit(0 if not l or (d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(l.replace('Z','+00:00'))).days>=7 else 1)" "$last"; then
+            printf '{\n  "at": "%s",\n  "note": "Weekly heartbeat from the Update workflow. GitHub disables scheduled runs after 60 days without repository activity."\n}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > status/heartbeat.json
+            git add status/heartbeat.json
+            git commit --quiet -m "Weekly heartbeat"
+            git push --quiet origin HEAD:main
+          fi

@@ -1,0 +1,6 @@
+[
+  {"id": "thn", "name": "The Hacker News", "url": "https://feeds.feedburner.com/TheHackersNews", "site": "thehackernews.com"},
+  {"id": "bleeping", "name": "BleepingComputer", "url": "https://www.bleepingcomputer.com/feed/", "site": "bleepingcomputer.com"},
+  {"id": "csn", "name": "Cyber Security News", "url": "https://cybersecuritynews.com/feed/", "site": "cybersecuritynews.com"},
+  {"id": "secaffairs", "name": "Security Affairs", "url": "https://securityaffairs.com/feed", "site": "securityaffairs.com"}
+]

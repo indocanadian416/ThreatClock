@@ -1,0 +1,66 @@
+{
+ "schema": 1,
+ "updated": "2027-01-02T11:28:53Z",
+ "days": {
+  "2026-12-24": 24,
+  "2026-12-25": 19,
+  "2026-12-26": 27,
+  "2026-12-27": 25,
+  "2026-12-28": 114,
+  "2026-12-29": 73,
+  "2026-12-30": 100,
+  "2026-12-31": 74,
+  "2027-01-01": 31,
+  "2027-01-02": 5
+ },
+ "sources": [
+  {
+   "id": "thn",
+   "name": "The Hacker News",
+   "url": "https://thehackernews.com/",
+   "ok": "2027-01-02T11:28:53Z"
+  },
+  {
+   "id": "bleeping",
+   "name": "BleepingComputer",
+   "url": "https://bleepingcomputer.com/",
+   "ok": "2027-01-02T11:28:53Z"
+  },
+  {
+   "id": "csn",
+   "name": "Cyber Security News",
+   "url": "https://cybersecuritynews.com/",
+   "ok": "2027-01-02T11:12:56Z"
+  },
+  {
+   "id": "secaffairs",
+   "name": "Security Affairs",
+   "url": "https://securityaffairs.com/",
+   "ok": "2027-01-02T11:28:53Z"
+  },
+  {
+   "id": "infostealers",
+   "name": "Infostealers.com",
+   "url": "https://infostealers.com/",
+   "ok": "2027-01-02T11:28:53Z"
+  },
+  {
+   "id": "nvd",
+   "name": "NVD",
+   "url": "https://nvd.nist.gov/",
+   "ok": "2027-01-02T11:28:53Z"
+  },
+  {
+   "id": "patchgap",
+   "name": "PatchGap",
+   "url": "https://indocanadian416.github.io/PatchGap/",
+   "ok": "2027-01-02T11:28:53Z"
+  },
+  {
+   "id": "kev",
+   "name": "CISA KEV",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "ok": "2027-01-02T11:28:53Z"
+  }
+ ]
+}
